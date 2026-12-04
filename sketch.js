@@ -21,14 +21,14 @@ const setup = function () {
         y: screen.HEIGHT / 2,
     };
 
-    const shipSize = 60;
+    const shipHeight = 70;
 
     const player = {
         rect: {
             x: 10,
-            y: screen.HEIGHT - shipSize,
-            width: shipSize,
-            height: shipSize,
+            y: screen.HEIGHT - shipHeight,
+            width: 100,
+            height: shipHeight,
         },
         lifes: 3,
         speed: 10,
@@ -36,8 +36,8 @@ const setup = function () {
 
     const basicEnemiesConfig = {
         size: {
-            x: 50,
-            y: 100,
+            x: 100,
+            y: 60,
         },
         defaultY: -100,
         speed: 5,
@@ -48,8 +48,8 @@ const setup = function () {
 
     const shootingEnemiesConfig = {
         size: {
-            x: 80,
-            y: 120,
+            x: 120,
+            y: 80,
         },
         defaultY: -120,
         speed: 3,
@@ -79,6 +79,18 @@ const setup = function () {
     r.InitWindow(screen.WIDTH, screen.HEIGHT, screen.TITLE);
     r.SetTargetFPS(screen.FPS);
 
+    const img = r.LoadImage("./assets/spaceShip.png");
+    r.ImageResize(img, 100, 70);
+    const playerTexture = r.LoadTextureFromImage(img);
+
+    const img1 = r.LoadImage("./assets/subMainSpaceShip.png");
+    r.ImageResize(img1, 100, 60);
+    const enemyTexture1 = r.LoadTextureFromImage(img1);
+
+    const img2 = r.LoadImage("./assets/mainSpaceShip.png");
+    r.ImageResize(img2, 120, 80);
+    const enemyTexture2 = r.LoadTextureFromImage(img2);
+
     return {
         screen,
         player,
@@ -91,6 +103,9 @@ const setup = function () {
         enemyBullets,
         starProp,
         stars,
+        playerTexture,
+        enemyTexture1,
+        enemyTexture2,
     };
 };
 
@@ -157,18 +172,19 @@ const update = function (world) {
 };
 
 const draw = function (world) {
-    const { player } = world;
+    const { player, playerTexture, enemyTexture1, enemyTexture2 } = world;
 
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
 
     s.drawStars(world.stars);
-    e.drawEnemies(world.basicEnemies, world.basicEnemiesConfig);
+    e.drawEnemies(world.basicEnemies, enemyTexture1);
     b.drawBullets(world.enemyBullets);
-    e.drawEnemies(world.shootingEnemies, world.shootingEnemiesConfig);
+    e.drawEnemies(world.shootingEnemies, enemyTexture2);
 
     b.drawBullets(world.bullets);
-    r.DrawRectangleRec(player.rect, r.BLUE);
+    // r.DrawRectangleRec(player.rect, r.BLUE);
+    r.DrawTexture(playerTexture, player.rect.x, player.rect.y, r.WHITE);
 
     r.EndDrawing();
 };

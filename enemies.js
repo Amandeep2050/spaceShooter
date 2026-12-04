@@ -55,9 +55,9 @@ const updateBasicEnemies = (enemies, config, screen, gameTime, bullets) => {
     moveEnemies(enemies, config, screen);
 };
 
-const drawEnemies = (enemies, config) => {
+const drawEnemies = (enemies, texture) => {
     for (const enemy of enemies) {
-        r.DrawRectangleRec(enemy.rect, config.color);
+        r.DrawTexture(texture, enemy.rect.x, enemy.rect.y, r.WHITE);
     }
 };
 
