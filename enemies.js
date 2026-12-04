@@ -16,12 +16,13 @@ const moveEnemies = (enemies, config, screen) => {
     }
 };
 
-const removeDeadEnemies = (enemies, bullets, gameStates) => {
+const removeDeadEnemies = (enemies, bullets, gameStates, spaceShipBlast) => {
     for (let i = 0; i < enemies.length; i++) {
         const enemy = enemies[i];
         for (let j = 0; j < bullets.length; j++) {
             const bullet = bullets[j];
             if (r.CheckCollisionRecs(bullet, enemy.rect)) {
+                r.PlaySound(spaceShipBlast);
                 enemies.splice(i, 1);
                 bullets.splice(i, 1);
                 gameStates.score += 10;
@@ -46,12 +47,19 @@ const shoot = (enemies, bullets) => {
     }
 };
 
-const updateEnemies = (enemies, config, screen, gameStates, bullets) => {
+const updateEnemies = (
+    enemies,
+    config,
+    screen,
+    gameStates,
+    bullets,
+    spaceShipBlast,
+) => {
     if (gameStates.time % config.timeGap === 0) {
         enemies.push(getNewEnemy(screen, config));
     }
 
-    removeDeadEnemies(enemies, bullets, gameStates);
+    removeDeadEnemies(enemies, bullets, gameStates, spaceShipBlast);
 
     moveEnemies(enemies, config, screen);
 };

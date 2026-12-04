@@ -24,6 +24,7 @@ const updatePlayer = (world) => {
         movePlayerLeft(world);
     }
     if (r.IsKeyPressed(r.KEY_SPACE)) {
+        r.PlaySound(world.fireSound);
         b.createBullet(player, bullets);
     }
 };

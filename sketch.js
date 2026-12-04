@@ -26,7 +26,7 @@ const setup = function () {
     const player = {
         rect: {
             x: 10,
-            y: screen.HEIGHT - shipHeight,
+            y: screen.HEIGHT - 100,
             width: 100,
             height: shipHeight,
         },
@@ -59,6 +59,8 @@ const setup = function () {
     const shootingEnemies = [];
     const enemyBullets = [];
 
+    const shields = [];
+
     const bullets = [];
 
     const gameStates = {
@@ -90,6 +92,13 @@ const setup = function () {
     r.ImageResize(img2, 120, 80);
     const enemyTexture2 = r.LoadTextureFromImage(img2);
 
+    r.InitAudioDevice();
+    const fireSound = r.LoadSound("./assets/laser_fire.wav");
+    const BackGroundBGM = r.LoadMusicStream("./assets/backGroundBGM.wav");
+    const spaceShipBlast = r.LoadSound("./assets/spaceShip_blast.wav");
+    BackGroundBGM.looping = true;
+    r.PlayMusicStream(BackGroundBGM);
+
     return {
         screen,
         player,
@@ -105,14 +114,18 @@ const setup = function () {
         playerTexture,
         enemyTexture1,
         enemyTexture2,
+        fireSound,
+        spaceShipBlast,
+        BackGroundBGM,
     };
 };
 
-const collisionWith = (player, obstacles) => {
+const collisionWith = (player, obstacles, spaceShipBlast) => {
     for (let i = 0; i < obstacles.length; i++) {
         const obs = obstacles[i];
         const obsRec = obs.rect === undefined ? obs : obs.rect;
         if (r.CheckCollisionRecs(player.rect, obsRec)) {
+            r.PlaySound(spaceShipBlast);
             player.lifes -= 1;
             obstacles.splice(i, 1);
         }
@@ -124,10 +137,11 @@ const updatePlayerLife = (
     basicEnemies,
     shootingEnemies,
     enemyBullets,
+    spaceShipBlast,
 ) => {
-    collisionWith(player, basicEnemies);
-    collisionWith(player, shootingEnemies);
-    collisionWith(player, enemyBullets);
+    collisionWith(player, basicEnemies, spaceShipBlast);
+    collisionWith(player, shootingEnemies, spaceShipBlast);
+    collisionWith(player, enemyBullets, spaceShipBlast);
 };
 
 const updateGameStates = (player, gameStates) => {
@@ -149,6 +163,7 @@ const update = function (world) {
         world.screen,
         world.gameStates,
         world.bullets,
+        world.spaceShipBlast,
     );
 
     e.updateEnemies(
@@ -157,6 +172,7 @@ const update = function (world) {
         world.screen,
         world.gameStates,
         world.bullets,
+        world.spaceShipBlast,
     );
     e.shoot(world.shootingEnemies, world.enemyBullets);
 
@@ -193,7 +209,14 @@ const draw = function (world) {
     r.EndDrawing();
 };
 
-const teardown = function () {
+const teardown = function (world) {
+    r.StopMusicStream(world.BackGroundBGM);
+    r.StopSound(world.fireSound);
+    r.StopSound(world.spaceShipBlast);
+    r.UnloadSound(world.fireSound);
+    r.UnloadSound(world.spaceShipBlast);
+    r.UnloadMusicStream(world.BackGroundBGM);
+    r.CloseAudioDevice();
     r.CloseWindow();
 };
 
