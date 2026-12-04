@@ -1,15 +1,27 @@
+const r = require("raylib");
+
 function movePlayerRight(world) {
     const { screen, player } = world;
-    player.x =
-        player.x + player.WIDTH > screen.WIDTH ? player.x : player.x + 10;
+    const { rect } = player;
+    rect.x =
+        rect.x + rect.width > screen.WIDTH ? rect.x : rect.x + player.speed;
 }
 
 function movePlayerLeft(world) {
     const { player } = world;
-    player.x = player.x < 0 ? player.x : player.x - 10;
+    const { rect } = player;
+    rect.x = rect.x < 0 ? rect.x : rect.x - player.speed;
 }
 
+const updatePlayer = (world) => {
+    if (r.IsKeyDown(r.KEY_RIGHT)) {
+        movePlayerRight(world);
+    }
+    if (r.IsKeyDown(r.KEY_LEFT)) {
+        movePlayerLeft(world);
+    }
+};
+
 module.exports = {
-    movePlayerLeft,
-    movePlayerRight,
+    updatePlayer,
 };

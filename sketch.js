@@ -17,11 +17,14 @@ const setup = function () {
     const shipSize = 60;
 
     const player = {
-        x: 10,
-        y: screen.HEIGHT - shipSize,
-        WIDTH: shipSize,
-        HEIGHT: shipSize,
-        direction: 10,
+        rect: {
+            x: 10,
+            y: screen.HEIGHT - shipSize,
+            width: shipSize,
+            height: shipSize,
+        },
+        lifes: 3,
+        speed: 10,
     };
 
     const basicEnemiesConfig = {
@@ -39,6 +42,7 @@ const setup = function () {
 
     const gameStates = {
         time: 0,
+        isGameOver: false,
     };
 
     r.SetTraceLogLevel(r.LOG_NONE);
@@ -54,8 +58,28 @@ const setup = function () {
     };
 };
 
+const updatePlayerLife = (player, enemies, enemyConfig, gameStates) => {
+    const width = enemyConfig.size.x;
+    const height = enemyConfig.size.y;
+
+    for (let i = 0; i < enemies.length; i++) {
+        const enemy = enemies[i];
+        const enemyRec = { x: enemy.x, y: enemy.y, width, height };
+        if (r.CheckCollisionRecs(player.rect, enemyRec)) {
+            player.lifes -= 1;
+            enemies.splice(i, 1);
+        }
+    }
+};
+
+const updateGameStates = (player, gameStates) => {
+    gameStates.time += 1;
+
+    if (player.lifes < 1) gameStates.isGameOver = true;
+};
+
 const update = function (world) {
-    world.gameStates.time += 1;
+    if (world.gameStates.isGameOver) return;
 
     e.updateBasicEnemies(
         world.enemies,
@@ -63,13 +87,16 @@ const update = function (world) {
         world.screen,
         world.gameStates.time,
     );
-    if (r.IsKeyDown(r.KEY_RIGHT)) {
-        p.movePlayerRight(world);
-    }
-    if (r.IsKeyDown(r.KEY_LEFT)) {
-        p.movePlayerLeft(world);
-    }
-    return world;
+
+    p.updatePlayer(world);
+
+    updatePlayerLife(
+        world.player,
+        world.enemies,
+        world.enemiesConfig,
+        world.gameStates,
+    );
+    updateGameStates(world.player, world.gameStates);
 };
 
 const draw = function (world) {
@@ -79,7 +106,8 @@ const draw = function (world) {
     r.ClearBackground(r.BLACK);
 
     e.drawEnemies(world.enemies, world.enemiesConfig);
-    r.DrawRectangle(player.x, player.y, player.WIDTH, player.HEIGHT, r.BLUE);
+
+    r.DrawRectangleRec(player.rect, r.BLUE);
 
     r.EndDrawing();
 };
