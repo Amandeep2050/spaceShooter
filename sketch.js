@@ -38,10 +38,24 @@ const setup = function () {
         color: r.DARKBLUE,
         timeGap: 120,
     };
+    const basicEnemies = [];
+
+    const shootingEnemiesConfig = {
+        size: {
+            x: 80,
+            y: 120,
+        },
+        defaultY: -120,
+        speed: 3,
+        color: r.DARKPURPLE,
+        timeGap: 500,
+    };
+    const shootingEnemies = [
+        { rect: { x: 200, y: 100, width: 80, height: 120 } },
+    ];
+    const enemyBullets = [];
 
     const bullets = [];
-
-    const basicEnemies = [];
 
     const gameStates = {
         time: 0,
@@ -57,23 +71,34 @@ const setup = function () {
         player,
         gameStates,
         bullets,
-        enemies: basicEnemies,
-        enemiesConfig: basicEnemiesConfig,
+        basicEnemies,
+        basicEnemiesConfig,
+        shootingEnemies,
+        shootingEnemiesConfig,
+        enemyBullets,
     };
 };
 
-const updatePlayerLife = (player, enemies, enemyConfig) => {
-    const width = enemyConfig.size.x;
-    const height = enemyConfig.size.y;
-
-    for (let i = 0; i < enemies.length; i++) {
-        const enemy = enemies[i];
-        const enemyRec = { x: enemy.x, y: enemy.y, width, height };
-        if (r.CheckCollisionRecs(player.rect, enemyRec)) {
+const collisionWith = (player, obstacles) => {
+    for (let i = 0; i < obstacles.length; i++) {
+        const obs = obstacles[i];
+        const obsRec = obs.rect === undefined ? obs : obs.rect;
+        if (r.CheckCollisionRecs(player.rect, obsRec)) {
             player.lifes -= 1;
-            enemies.splice(i, 1);
+            obstacles.splice(i, 1);
         }
     }
+};
+
+const updatePlayerLife = (
+    player,
+    basicEnemies,
+    shootingEnemies,
+    enemyBullets,
+) => {
+    collisionWith(player, basicEnemies);
+    collisionWith(player, shootingEnemies);
+    collisionWith(player, enemyBullets);
 };
 
 const updateGameStates = (player, gameStates) => {
@@ -86,21 +111,31 @@ const update = function (world) {
     if (world.gameStates.isGameOver) return;
 
     e.updateBasicEnemies(
-        world.enemies,
-        world.enemiesConfig,
+        world.basicEnemies,
+        world.basicEnemiesConfig,
         world.screen,
         world.gameStates.time,
         world.bullets,
     );
 
+    e.updateBasicEnemies(
+        world.shootingEnemies,
+        world.shootingEnemiesConfig,
+        world.screen,
+        world.gameStates.time,
+        world.bullets,
+    );
+    e.shoot(world.shootingEnemies, world.enemyBullets);
+
     p.updatePlayer(world);
-    b.updateBullets(world.bullets);
+    b.updateBullets(world.bullets, -1);
+    b.updateBullets(world.enemyBullets, 1);
 
     updatePlayerLife(
         world.player,
-        world.enemies,
-        world.enemiesConfig,
-        world.gameStates,
+        world.basicEnemies,
+        world.shootingEnemies,
+        world.enemyBullets,
     );
     updateGameStates(world.player, world.gameStates);
 };
@@ -111,7 +146,9 @@ const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
 
-    e.drawEnemies(world.enemies, world.enemiesConfig);
+    e.drawEnemies(world.basicEnemies, world.basicEnemiesConfig);
+    b.drawBullets(world.enemyBullets);
+    e.drawEnemies(world.shootingEnemies, world.shootingEnemiesConfig);
 
     b.drawBullets(world.bullets);
     r.DrawRectangleRec(player.rect, r.BLUE);

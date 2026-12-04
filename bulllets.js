@@ -1,10 +1,10 @@
 const r = require("raylib");
 
-function updateBullets(bullets) {
+function updateBullets(bullets, direction) {
     for (let i = 0; i < bullets.length; i++) {
         const bullet = bullets[i];
         if (bullet.y < 0) bullets.splice(i, 1);
-        else bullet.y -= 10;
+        else bullet.y += direction * 10;
     }
 }
 
