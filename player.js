@@ -28,6 +28,16 @@ const updatePlayer = (world) => {
     }
 };
 
+const drawPlayerLife = (player) => {
+    let x = 20;
+    let y = 20;
+    for (let i = 0; i < player.lifes; i++) {
+        r.DrawCircle(x, y, 10, r.RED);
+        x += 30;
+    }
+};
+
 module.exports = {
     updatePlayer,
+    drawPlayerLife,
 };

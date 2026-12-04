@@ -16,7 +16,7 @@ const moveEnemies = (enemies, config, screen) => {
     }
 };
 
-const removeDeadEnemies = (enemies, bullets) => {
+const removeDeadEnemies = (enemies, bullets, gameStates) => {
     for (let i = 0; i < enemies.length; i++) {
         const enemy = enemies[i];
         for (let j = 0; j < bullets.length; j++) {
@@ -24,6 +24,7 @@ const removeDeadEnemies = (enemies, bullets) => {
             if (r.CheckCollisionRecs(bullet, enemy.rect)) {
                 enemies.splice(i, 1);
                 bullets.splice(i, 1);
+                gameStates.score += 10;
             }
         }
     }
@@ -45,12 +46,12 @@ const shoot = (enemies, bullets) => {
     }
 };
 
-const updateBasicEnemies = (enemies, config, screen, gameTime, bullets) => {
-    if (gameTime % config.timeGap === 0) {
+const updateEnemies = (enemies, config, screen, gameStates, bullets) => {
+    if (gameStates.time % config.timeGap === 0) {
         enemies.push(getNewEnemy(screen, config));
     }
 
-    removeDeadEnemies(enemies, bullets);
+    removeDeadEnemies(enemies, bullets, gameStates);
 
     moveEnemies(enemies, config, screen);
 };
@@ -62,7 +63,7 @@ const drawEnemies = (enemies, texture) => {
 };
 
 module.exports = {
-    updateBasicEnemies,
+    updateEnemies,
     drawEnemies,
     shoot,
 };

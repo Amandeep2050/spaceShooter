@@ -42,7 +42,7 @@ const setup = function () {
         defaultY: -100,
         speed: 5,
         color: r.DARKBLUE,
-        timeGap: 120,
+        timeGap: 60,
     };
     const basicEnemies = [];
 
@@ -54,17 +54,16 @@ const setup = function () {
         defaultY: -120,
         speed: 3,
         color: r.DARKPURPLE,
-        timeGap: 500,
+        timeGap: 200,
     };
-    const shootingEnemies = [
-        { rect: { x: 200, y: 100, width: 80, height: 120 } },
-    ];
+    const shootingEnemies = [];
     const enemyBullets = [];
 
     const bullets = [];
 
     const gameStates = {
         time: 0,
+        score: 0,
         isGameOver: false,
     };
 
@@ -138,22 +137,25 @@ const updateGameStates = (player, gameStates) => {
 };
 
 const update = function (world) {
-    if (world.gameStates.isGameOver) return;
+    if (world.gameStates.isGameOver) {
+        r.DrawText("GAME OVER", 400, 400, 100, r.WHITE);
+        return;
+    }
 
     s.updateStars(world);
-    e.updateBasicEnemies(
+    e.updateEnemies(
         world.basicEnemies,
         world.basicEnemiesConfig,
         world.screen,
-        world.gameStates.time,
+        world.gameStates,
         world.bullets,
     );
 
-    e.updateBasicEnemies(
+    e.updateEnemies(
         world.shootingEnemies,
         world.shootingEnemiesConfig,
         world.screen,
-        world.gameStates.time,
+        world.gameStates,
         world.bullets,
     );
     e.shoot(world.shootingEnemies, world.enemyBullets);
@@ -183,8 +185,10 @@ const draw = function (world) {
     e.drawEnemies(world.shootingEnemies, enemyTexture2);
 
     b.drawBullets(world.bullets);
-    // r.DrawRectangleRec(player.rect, r.BLUE);
     r.DrawTexture(playerTexture, player.rect.x, player.rect.y, r.WHITE);
+    r.DrawText(`score:${world.gameStates.score}`, 10, 20, 50, r.WHITE);
+
+    p.drawPlayerLife(player);
 
     r.EndDrawing();
 };
