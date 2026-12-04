@@ -1,6 +1,7 @@
 const r = require("raylib");
 const e = require("./enemies");
 const p = require("./player");
+const b = require("./bulllets");
 
 const running = function () {
     return !r.WindowShouldClose();
@@ -38,6 +39,8 @@ const setup = function () {
         timeGap: 120,
     };
 
+    const bullets = [{ x: 200, y: 500, width: 3, height: 10 }];
+
     const basicEnemies = [];
 
     const gameStates = {
@@ -53,12 +56,13 @@ const setup = function () {
         screen,
         player,
         gameStates,
+        bullets,
         enemies: basicEnemies,
         enemiesConfig: basicEnemiesConfig,
     };
 };
 
-const updatePlayerLife = (player, enemies, enemyConfig, gameStates) => {
+const updatePlayerLife = (player, enemies, enemyConfig) => {
     const width = enemyConfig.size.x;
     const height = enemyConfig.size.y;
 
@@ -89,6 +93,7 @@ const update = function (world) {
     );
 
     p.updatePlayer(world);
+    b.updateBullets(world.bullets);
 
     updatePlayerLife(
         world.player,
@@ -107,6 +112,7 @@ const draw = function (world) {
 
     e.drawEnemies(world.enemies, world.enemiesConfig);
 
+    b.drawBullets(world.bullets);
     r.DrawRectangleRec(player.rect, r.BLUE);
 
     r.EndDrawing();

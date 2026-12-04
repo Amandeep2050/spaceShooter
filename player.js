@@ -1,4 +1,5 @@
 const r = require("raylib");
+const b = require("./bulllets");
 
 function movePlayerRight(world) {
     const { screen, player } = world;
@@ -14,11 +15,16 @@ function movePlayerLeft(world) {
 }
 
 const updatePlayer = (world) => {
+    const { player, bullets } = world;
+
     if (r.IsKeyDown(r.KEY_RIGHT)) {
         movePlayerRight(world);
     }
     if (r.IsKeyDown(r.KEY_LEFT)) {
         movePlayerLeft(world);
+    }
+    if (r.IsKeyPressed(r.KEY_SPACE)) {
+        b.createBullet(player, bullets);
     }
 };
 
