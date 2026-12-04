@@ -39,7 +39,7 @@ const setup = function () {
         timeGap: 120,
     };
 
-    const bullets = [{ x: 200, y: 500, width: 3, height: 10 }];
+    const bullets = [];
 
     const basicEnemies = [];
 
@@ -90,6 +90,7 @@ const update = function (world) {
         world.enemiesConfig,
         world.screen,
         world.gameStates.time,
+        world.bullets,
     );
 
     p.updatePlayer(world);

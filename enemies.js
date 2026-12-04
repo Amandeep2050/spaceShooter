@@ -14,10 +14,30 @@ const moveEnemies = (enemies, config, screen) => {
     }
 };
 
-const updateBasicEnemies = (enemies, config, screen, gameTime) => {
+const removeDeadEnemies = (enemies, config, bullets) => {
+    const width = config.size.x;
+    const height = config.size.y;
+
+    for (let i = 0; i < enemies.length; i++) {
+        const enemy = enemies[i];
+        const enemyRec = { x: enemy.x, y: enemy.y, width, height };
+        for (let j = 0; j < bullets.length; j++) {
+            const bullet = bullets[j];
+            if (r.CheckCollisionRecs(bullet, enemyRec)) {
+                enemies.splice(i, 1);
+                bullets.splice(i, 1);
+            }
+        }
+    }
+};
+
+const updateBasicEnemies = (enemies, config, screen, gameTime, bullets) => {
     if (gameTime % config.timeGap === 0) {
         enemies.push(getNewEnemy(screen, config));
     }
+
+    removeDeadEnemies(enemies, config, bullets);
+
     moveEnemies(enemies, config, screen);
 };
 
