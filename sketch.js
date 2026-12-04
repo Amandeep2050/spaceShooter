@@ -7,10 +7,27 @@ const running = function () {
 
 const setup = function () {
     const screen = {
-        WIDTH: 500,
-        HEIGHT: 500,
+        WIDTH: 1500,
+        HEIGHT: 900,
         FPS: 60,
-        TITLE: "Put your title here",
+        TITLE: "Space Shooter",
+    };
+
+    const basicEnemiesConfig = {
+        size: {
+            x: 50,
+            y: 100,
+        },
+        defaultY: -100,
+        speed: 5,
+        color: r.DARKBLUE,
+        timeGap: 120,
+    };
+
+    const basicEnemies = [];
+
+    const gameStates = {
+        time: 0,
     };
 
     r.SetTraceLogLevel(r.LOG_NONE);
@@ -19,18 +36,28 @@ const setup = function () {
 
     return {
         screen,
+        gameStates,
+        enemies: basicEnemies,
+        enemiesConfig: basicEnemiesConfig,
     };
 };
 
 const update = function (world) {
-    // change the state
+    world.gameStates.time += 1;
+
+    e.updateBasicEnemies(
+        world.enemies,
+        world.enemiesConfig,
+        world.screen,
+        world.gameStates.time,
+    );
 };
 
 const draw = function (world) {
     r.BeginDrawing();
-    r.ClearBackground(r.WHITE);
+    r.ClearBackground(r.BLACK);
 
-    r.DrawRectangle(10, 10, 100, 100, r.RED);
+    e.drawEnemies(world.enemies, world.enemiesConfig);
 
     r.EndDrawing();
 };
