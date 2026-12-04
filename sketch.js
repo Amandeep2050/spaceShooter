@@ -2,6 +2,7 @@ const r = require("raylib");
 const e = require("./enemies");
 const p = require("./player");
 const b = require("./bulllets");
+const s = require("./stars");
 
 const running = function () {
     return !r.WindowShouldClose();
@@ -13,6 +14,11 @@ const setup = function () {
         HEIGHT: 900,
         FPS: 60,
         TITLE: "Space Shooter",
+    };
+
+    screen.center = {
+        x: screen.WIDTH / 2,
+        y: screen.HEIGHT / 2,
     };
 
     const shipSize = 60;
@@ -62,6 +68,13 @@ const setup = function () {
         isGameOver: false,
     };
 
+    const starProp = {
+        numberOfStars: 2000,
+        maxRadius: 6,
+    };
+
+    const stars = s.generateStars(starProp, screen);
+
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(screen.WIDTH, screen.HEIGHT, screen.TITLE);
     r.SetTargetFPS(screen.FPS);
@@ -76,6 +89,8 @@ const setup = function () {
         shootingEnemies,
         shootingEnemiesConfig,
         enemyBullets,
+        starProp,
+        stars,
     };
 };
 
@@ -110,6 +125,7 @@ const updateGameStates = (player, gameStates) => {
 const update = function (world) {
     if (world.gameStates.isGameOver) return;
 
+    s.updateStars(world);
     e.updateBasicEnemies(
         world.basicEnemies,
         world.basicEnemiesConfig,
@@ -146,6 +162,7 @@ const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
 
+    s.drawStars(world.stars);
     e.drawEnemies(world.basicEnemies, world.basicEnemiesConfig);
     b.drawBullets(world.enemyBullets);
     e.drawEnemies(world.shootingEnemies, world.shootingEnemiesConfig);
