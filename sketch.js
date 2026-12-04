@@ -1,4 +1,5 @@
 const r = require("raylib");
+const e = require("./enemies");
 
 const running = function () {
     return !r.WindowShouldClose();
